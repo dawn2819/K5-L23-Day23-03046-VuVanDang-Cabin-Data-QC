@@ -15,13 +15,13 @@
      - `tuychon_bai3_vi_tri(L)`: kiểm tra điểm ngoài hộp mặt (`diem_ngoai_hop`), nhảy cả skeleton > 10% bề rộng mặt bằng trung vị dịch chuyển từng điểm (`nhay_diem`, loại nhiễu từ chuyển trạng thái `dao_trai_phai`, 1 điểm văng ngoài hộp và frame quay lại sau 1-frame spike), và thứ tự dọc `thu_tu_doc` (có ngoại lệ hình học hợp lệ cho camera `taplo` khi `head=up`).
 2. **Kiểm chứng trên lô luyện `luyen/CAB-L01` và unit test (`tests/test_qc.py`):**
    - Chạy `src/kiem_cabin.py` và `src/cham_report.py` trên `luyen/CAB-L01`: toàn bộ phần **DMS bắt buộc đạt 100% recall (8/8)** và **0 cờ nhầm** (không dính `ear_thap_do_kinh` ở `cab_9002`, không dính `khau_trang_outside` ở `cab_9004`); phần **DMS điểm cộng Bài 3 đạt 100% recall (2/2)** (`diem_ngoai_hop`, `nhay_diem`).
-   - Bổ sung lớp `DmsAndBai3ChecksTest` trong `tests/test_qc.py` (bao gồm bộ kiểm thử 5 ca sai / 5 ca đúng cho `TODO-4`), toàn bộ `14/14` unit tests đều pass.
+   - Bổ sung lớp `DmsAndBai3ChecksTest` trong `tests/test_qc.py` (bao gồm bộ kiểm thử 5 ca sai / 5 ca đúng cho `TODO-4`), đạt 14/14 unit tests trên nhánh riêng và **17/17 unit tests pass** sau khi ghép toàn bộ vào `main`.
 3. **Quy tắc nhờ AI & bộ thử 5 sai / 5 đúng (`ket-qua/prompt_ai.md`):**
    - Soạn đủ 4 phần prompt theo mẫu cho quy tắc `TODO-4` (`ear_vs_nhan`), ghi nhận rõ 3 điểm phải sửa lại từ bản nháp AI (tách kiểm tra riêng từng mắt thay vì trung bình 2 mắt, xử lý an toàn `None`/danh sách rỗng, tính độ dài đoạn `b - a + 1 >= 5` theo số frame thực), chạy kiểm chứng tự động đạt đúng **5/5 cờ** ở bộ sai và **0/5 cờ** ở bộ đúng.
 4. **Mở ảnh bằng `src/xem.py` & xác nhận cờ DMS/Bài 3 trên lô `lo/CAB-B01` (`ket-qua/issue_list.csv`, `ket-qua/issue/`):**
    - Quét toàn bộ **8 clip / 2.880 frame / 11 sự kiện** của `CAB-B01` → sinh **20 cờ DMS & Bài 3** (14 cờ mức `cao`, 6 cờ mức `tb`), quy về **15 vấn đề gốc (`I-022`–`I-036`)**; mở biểu đồ EAR/MAR và ảnh frame trực tiếp, lưu **14 ảnh bằng chứng** vào `ket-qua/issue/` và xác nhận **20/20 cờ là `loi_that`**.
    - Kiểm tay đối chứng & ngoài cờ (`I-037`–`I-040`): xác nhận **4 nhóm mẫu `hop_le`** (camera táp-lô `head=up` ở `cab_1006`, nói chuyện `MAR ≤ 0,295` ở `cab_1005`, khẩu trang môi `Outside` ở `cab_1007`, và 5 đoạn/frame sạch không bị cờ ở `cab_1003`/`cab_1008`).
-   - Trạng thái phối hợp: đẩy trọn bộ phần việc lên nhánh `feat/dms-hai` để Vũ Văn Đằng (2A202603046) ghép cùng phần OMS của Bùi Thảo Linh (2A202603093); sẵn sàng kiểm chéo phần OMS và Ô 4 `report/team/group_report.md` của Linh trước khi chốt nộp.
+   - Trạng thái phối hợp: đã đẩy phần DMS lên nhánh `feat/dms-hai` và được Vũ Văn Đằng (2A202603046) tích hợp cùng phần OMS của Bùi Thảo Linh (2A202603093) vào `main`; đã hoàn tất kiểm chéo phần OMS, Ô 4 `report/team/group_report.md` và `ket-qua/report_CAB-B01.csv` (**69 cờ**).
 
 ## Điều rút ra
 

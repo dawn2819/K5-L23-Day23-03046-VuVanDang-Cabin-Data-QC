@@ -18,11 +18,11 @@
    - Chạy `python src/kiem_cabin.py luyen/CAB-L01 --out r_luyen.csv` và `python src/cham_report.py r_luyen.csv luyen/dap_an_CAB-L01.csv`:
      - Toàn bộ lỗi bắt buộc phần OMS đạt **100% recall** (`mask_phu_tay: 1/1`, `pose_dao_lr: 1/1`, `pose_thieu_scope: 1/1`, `that_day_khong_mask: 1/1`, `thieu_thuoc_tinh: 1/1`, `tre_ghe_lai: 1/1`, `trung_ghe: 1/1`) và **0 cờ nhầm** ở phần bắt buộc (precision bắt buộc toàn script **100,0%**).
      - Toàn bộ lỗi điểm cộng phần OMS đạt **100% recall** (`belt_doan: 1/1`, `seat_theo_dau: 1/1`, `thieu_tre: 1/1`), không cờ nhầm ca ngoại lệ khoanh tay (`CAB-L01-024`) hay bị che chân vẫn thấy dây (`CAB-L01-027`).
-   - Bổ sung `OmsChecksTest` vào `tests/test_qc.py`; chạy `python -m unittest tests/test_qc.py` đạt `14/14` tests pass.
+   - Bổ sung `OmsChecksTest` vào `tests/test_qc.py`; chạy `python -m unittest tests/test_qc.py` đạt 14/14 tests ở phần OMS và **17/17 tests pass** sau khi ghép đầy đủ vào `main`.
 3. **Mở ảnh bằng `src/xem.py`, đối chiếu `ket-qua/issue_list.csv` và tổng hợp Ô 4 (`report/team/group_report.md`):**
-   - Chạy lại `python src/kiem_cabin.py lo/CAB-B01 --out ket-qua/report_CAB-B01.csv` sinh **51 cờ** (trong đó có **20 cờ OMS**: **10 cờ mức `cao`**, 5 `tb`, 5 `thap`).
+   - Chạy `python src/kiem_cabin.py lo/CAB-B01 --out ket-qua/report_CAB-B01.csv` (51 cờ trước khi ghép nhánh DMS của Hải; **69 cờ** sau khi ghép đủ 3 phần trên `main`, trong đó phần OMS giữ nguyên **20 cờ**: **10 cờ mức `cao`**, 5 `tb`, 5 `thap`).
    - Dùng `src/xem.py oms lo/CAB-B01 <image_id>` mở và lưu ảnh đối chiếu vào `ket-qua/issue/oms_*.png`, xác nhận toàn bộ **10/10 cờ OMS mức `cao`** (`I-041`–`I-050`), toàn bộ **10 cờ OMS nâng cao** (`I-051`–`I-054` lỗi thật, `I-055`–`I-058` ghế trẻ em trống hợp lệ) và các mẫu đối chứng ngoài cờ (`I-059` khoanh tay, `I-060` `UNCERTAIN_SCOPE`, `I-061` bế trẻ, `I-062` 5 ảnh OMS sạch).
-   - Điền hoàn chỉnh Ô 4 và quyết định lô (**Rework**) trong `report/team/group_report.md` khớp số liệu `ket-qua/report_CAB-B01.csv` và dẫn đủ mã issue.
+   - Điền Ô 4 và quyết định lô (**Rework**) trong `report/team/group_report.md`, đồng bộ cùng Đằng và Hải theo số liệu cuối **69 cờ** của `ket-qua/report_CAB-B01.csv` và dẫn đủ mã issue.
 
 ## Điều rút ra
 

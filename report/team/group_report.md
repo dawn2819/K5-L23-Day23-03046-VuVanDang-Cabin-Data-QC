@@ -6,7 +6,7 @@ Người lập: Bùi Thảo Linh (2A202603093) · Tích hợp & kiểm chéo: V�
 | Phần | Số mục quét | Số cờ | Cờ mức cao |
 |---|---|---|---|
 | Hồ sơ (manifest, phiếu, chia tập, ma trận) | 354 dòng manifest · 56 phiếu · 354 dòng chia tập · 15 ô ma trận | 29 | 26 |
-| DMS (frame, sự kiện, Bài 3) | 8 clip / 2880 frame · 11 sự kiện · 144000 dòng face_points | 20 | 14 |
+| DMS (frame, sự kiện, Bài 3) | 8 clip / 2880 frame · 11 sự kiện · 143695 dòng face_points | 20 | 14 |
 | OMS (Bài 1, 2, 4) | 40 ảnh / 264 nhãn COCO · 1632 dòng pose | 20 | 10 |
 
 Tổng số cờ trong `ket-qua/report_CAB-B01.csv`: **69 cờ** (**50 cờ mức `cao`**, 14 `tb`, 5 `thap`).
