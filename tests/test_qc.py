@@ -178,5 +178,207 @@ class HosoChecksTest(unittest.TestCase):
         })
 
 
+class DmsAndBai3ChecksTest(unittest.TestCase):
+    def _eye_pts(self, clip, frame, mat, ear_val, x0=560.0, y0=330.0):
+        """Tạo 8 điểm mắt có EAR gần bằng ear_val (2 khoé ngang cách 40px, 2 cặp đứng cách 40*ear_val)."""
+        h = 40.0 * ear_val / 2.0
+        base = 14 if mat == "mattrai" else 22
+        coords = {
+            base + 0: (x0, y0),
+            base + 1: (x0 + 10, y0 - h),
+            base + 2: (x0 + 20, y0 - h),
+            base + 3: (x0 + 30, y0 - h),
+            base + 4: (x0 + 40, y0),
+            base + 5: (x0 + 30, y0 + h),
+            base + 6: (x0 + 20, y0 + h),
+            base + 7: (x0 + 10, y0 + h),
+        }
+        return [
+            {"clip": clip, "frame": str(frame), "group": "F1", "skeleton": mat,
+             "point_id": str(pid), "x": str(x), "y": str(y), "occluded": "0", "outside": "0"}
+            for pid, (x, y) in coords.items()
+        ]
+
+    def _ear_lot(self, clip, n_frames, left_ears, right_ears, eyes=None, omit_frames=()):
+        eyes = eyes or ["open"] * n_frames
+        frames = [
+            {"clip": clip, "frame": str(f), "face_x1": "500", "face_y1": "250",
+             "face_x2": "750", "face_y2": "500", "eye": eyes[f], "mouth": "closed",
+             "head": "front", "gaze": "road", "can_review": "0"}
+            for f in range(n_frames)
+        ]
+        diem = {}
+        for f in range(n_frames):
+            if f in omit_frames:
+                diem[(clip, f)] = []
+            else:
+                diem[(clip, f)] = (
+                    self._eye_pts(clip, f, "mattrai", left_ears[f], x0=560.0)
+                    + self._eye_pts(clip, f, "matphai", right_ears[f], x0=670.0)
+                )
+        return {"frames": {clip: frames}, "diem": diem}
+
+    def test_todo3_dms_events_frames_values_and_overlap(self):
+        frs = [
+            {"clip": "c1", "frame": str(f), "eye": "open", "mouth": "closed", "head": "front", "gaze": "road"}
+            for f in range(120)
+        ]
+        # Đoạn eye=closed 0..19 (20 frame) thiếu sự kiện
+        for f in range(0, 20):
+            frs[f]["eye"] = "closed"
+        # Sự kiện yawn 30..69 (40 frame) nhưng mouth vẫn closed -> su_kien_vs_frame
+        # Sự kiện phone gõ đảo 110..80 có frame gaze=phone 80..110 -> không được báo thiếu sự kiện
+        for f in range(80, 111):
+            frs[f]["gaze"] = "phone"
+        # Giá trị gaze rỗng ở frame 25..26
+        frs[25]["gaze"] = ""
+        frs[26]["gaze"] = ""
+        # Clip c2 có hai sự kiện eyes_closed chồng nhau (10-30 và 20-40)
+        frs2 = [
+            {"clip": "c2", "frame": str(f), "eye": "closed" if 10 <= f <= 35 else "open",
+             "mouth": "closed", "head": "front", "gaze": "road"}
+            for f in range(50)
+        ]
+        lot = {
+            "frames": {"c1": frs, "c2": frs2},
+            "events": {
+                "c1": [
+                    {"row": "2", "clip": "c1", "event": "yawn", "start": "30", "end": "69"},
+                    {"row": "3", "clip": "c1", "event": "phone", "start": "110", "end": "80"},
+                ],
+                "c2": [
+                    {"row": "4", "clip": "c2", "event": "eyes_closed", "start": "10", "end": "30"},
+                    {"row": "5", "clip": "c2", "event": "eyes_closed", "start": "20", "end": "40"},
+                ],
+            },
+        }
+        with patch.object(qc, "FLAGS", []):
+            qc.todo3_dms_su_kien_vs_frame(lot)
+            got = {(f["doi_tuong"], f["vi_tri"], f["quy_tac"]) for f in qc.FLAGS}
+        self.assertEqual(got, {
+            ("c1", "30-69", "su_kien_vs_frame"),
+            ("c1", "0-19", "frame_thieu_su_kien"),
+            ("c1", "25-26", "gia_tri_khong_hop_le"),
+            ("c2", "20-30", "chong_lan"),
+        })
+
+    def test_todo4_ear_5_sai_va_5_dung(self):
+        # 5 ca SAI cố ý -> phải ra đủ 5 cờ
+        sai_cases = [
+            # S1: cả 2 mắt tụt EAR (0.05 so với mở 0.30) trong 6 frame (10-15)
+            self._ear_lot("s1", 30,
+                          [0.05 if 10 <= f <= 15 else 0.30 for f in range(30)],
+                          [0.05 if 10 <= f <= 15 else 0.30 for f in range(30)]),
+            # S2: chỉ mắt trái tụt EAR (lóa kính / lệch điểm) 8 frame (10-17)
+            self._ear_lot("s2", 30,
+                          [0.04 if 10 <= f <= 17 else 0.22 for f in range(30)],
+                          [0.22 for _ in range(30)]),
+            # S3: chỉ mắt phải tụt EAR 5 frame đúng ngưỡng biên (12-16)
+            self._ear_lot("s3", 30,
+                          [0.30 for _ in range(30)],
+                          [0.10 if 12 <= f <= 16 else 0.30 for f in range(30)]),
+            # S4: người đeo kính (mở ~0.20) nhưng tụt xuống 0.06 (< 0.09) trong 7 frame
+            self._ear_lot("s4", 30,
+                          [0.06 if 8 <= f <= 14 else 0.20 for f in range(30)],
+                          [0.06 if 8 <= f <= 14 else 0.20 for f in range(30)]),
+            # S5: đoạn ở sát cuối clip (25-29, đúng 5 frame)
+            self._ear_lot("s5", 30,
+                          [0.08 if 25 <= f <= 29 else 0.30 for f in range(30)],
+                          [0.30 for _ in range(30)]),
+        ]
+        sai_flags = []
+        for lot in sai_cases:
+            with patch.object(qc, "FLAGS", []):
+                qc.todo4_dms_ear(lot)
+                sai_flags.extend(qc.FLAGS)
+        self.assertEqual(len(sai_flags), 5)
+        self.assertTrue(all(f["quy_tac"] == "ear_vs_nhan" for f in sai_flags))
+
+        # 5 ca ĐÚNG -> phải ra 0 cờ
+        dung_cases = [
+            # D1: người đeo kính EAR lúc mở thấp ~0.21 cả clip
+            self._ear_lot("d1", 30, [0.21] * 30, [0.21] * 30),
+            # D2: chớp mắt ngắn chỉ 4 frame (< 5 frame)
+            self._ear_lot("d2", 30,
+                          [0.05 if 10 <= f <= 13 else 0.30 for f in range(30)],
+                          [0.05 if 10 <= f <= 13 else 0.30 for f in range(30)]),
+            # D3: mắt nhắm thật 10 frame nhưng nhãn đã đúng eye=closed
+            self._ear_lot("d3", 30,
+                          [0.05 if 10 <= f <= 19 else 0.30 for f in range(30)],
+                          [0.05 if 10 <= f <= 19 else 0.30 for f in range(30)],
+                          eyes=["closed" if 10 <= f <= 19 else "open" for f in range(30)]),
+            # D4: mắt bị che 10 frame, nhãn eye=occluded
+            self._ear_lot("d4", 30,
+                          [0.05 if 10 <= f <= 19 else 0.30 for f in range(30)],
+                          [0.05 if 10 <= f <= 19 else 0.30 for f in range(30)],
+                          eyes=["occluded" if 10 <= f <= 19 else "open" for f in range(30)]),
+            # D5: thiếu điểm mắt (outside=1 / không có tọa độ) trong 10 frame
+            self._ear_lot("d5", 30, [0.30] * 30, [0.30] * 30, omit_frames=set(range(10, 20))),
+        ]
+        dung_flags = []
+        for lot in dung_cases:
+            with patch.object(qc, "FLAGS", []):
+                qc.todo4_dms_ear(lot)
+                dung_flags.extend(qc.FLAGS)
+        self.assertEqual(len(dung_flags), 0)
+
+    def test_todo5_bai3_and_bonus_vi_tri(self):
+        # Tạo khung 3 frame sạch cho clip c1 (camera guong), chèn lỗi có chủ đích
+        def make_clean_frame(clip, f, dx=0.0):
+            rows = []
+            centers = {
+                "longmaytrai": (560 + dx, 290), "longmayphai": (700 + dx, 290),
+                "songmui": (630 + dx, 355), "mattrai": (575 + dx, 330),
+                "matphai": (690 + dx, 330), "moingoai": (630 + dx, 435), "moitrong": (630 + dx, 435),
+            }
+            for sk, ps in qc.SKELETON.items():
+                cx, cy = centers[sk]
+                for idx, pid in enumerate(ps):
+                    rows.append({
+                        "clip": clip, "frame": str(f), "group": "F1", "skeleton": sk,
+                        "point_id": str(pid), "x": str(cx + idx * 1.5), "y": str(cy),
+                        "occluded": "0", "outside": "0",
+                    })
+            return rows
+
+        frs = [
+            {"clip": "c1", "frame": str(f), "face_x1": "500", "face_y1": "250",
+             "face_x2": "750", "face_y2": "500", "eye": "open", "mouth": "closed",
+             "head": "front", "gaze": "road"}
+            for f in range(4)
+        ]
+        f0 = make_clean_frame("c1", 0)
+        # f1: trùng point_id + occ_va_out + 1 điểm ngoài hộp (không gây nhảy cả skeleton)
+        f1 = make_clean_frame("c1", 1)
+        f1[0]["point_id"] = f1[1]["point_id"]
+        f1[10]["occluded"] = "1"
+        f1[10]["outside"] = "1"
+        f1[12]["x"] = "800.0"
+        # f2: cả skeleton mattrai nhảy 45px (> 10% của 250px)
+        f2 = make_clean_frame("c1", 2)
+        for p in f2:
+            if p["skeleton"] == "mattrai":
+                p["x"] = str(float(p["x"]) + 45.0)
+        # f3: quay lại bình thường nhưng thiếu hẳn longmayphai
+        f3 = [p for p in make_clean_frame("c1", 3) if p["skeleton"] != "longmayphai"]
+
+        lot = {
+            "manifest": [{"file": "c1.mp4", "camera": "guong", "scenario": "DMS-05"}],
+            "frames": {"c1": frs},
+            "diem": {("c1", 0): f0, ("c1", 1): f1, ("c1", 2): f2, ("c1", 3): f3},
+        }
+        with patch.object(qc, "FLAGS", []):
+            qc.todo5_bai3_cau_truc(lot)
+            qc.tuychon_bai3_vi_tri(lot)
+            got = {(f["vi_tri"], f["quy_tac"]) for f in qc.FLAGS}
+        self.assertEqual(got, {
+            ("1-1", "trung_point_id"),
+            ("1-1", "occ_va_out"),
+            ("1-1", "diem_ngoai_hop"),
+            ("2-2", "nhay_diem"),
+            ("3-3", "thieu_skeleton"),
+        })
+
+
 if __name__ == "__main__":
     unittest.main()
