@@ -178,5 +178,105 @@ class HosoChecksTest(unittest.TestCase):
         })
 
 
+class OmsChecksTest(unittest.TestCase):
+    def _pt(self, pid, x, y, occluded="0", outside="0", scope=""):
+        return {
+            "point": str(pid), "x": str(x) if x != "" else "", "y": str(y) if y != "" else "",
+            "occluded": occluded, "outside": outside, "scope": scope,
+        }
+
+    def test_todo6_seatbelt_masks(self):
+        lot = {
+            "ten_lop": {1: "person", 4: "seatbelt"},
+            "coco": {"images": [{"id": 1, "width": 200, "height": 200}]},
+            "anh": {1: [
+                {"id": 10, "category_id": 1, "bbox": [10, 10, 80, 120],
+                 "attributes": {"seat": "S1", "age": "adult", "belt": "fastened"}},
+                {"id": 11, "category_id": 1, "bbox": [100, 10, 80, 120],
+                 "attributes": {"seat": "S2", "age": "adult", "belt": "fastened"}},
+                {"id": 20, "category_id": 4, "bbox": [110, 20, 40, 80],
+                 "segmentation": [[110, 20, 150, 20, 150, 100, 110, 100]],
+                 "attributes": {"part": "diagonal", "seat": "S2"}},
+                {"id": 21, "category_id": 4, "bbox": [110, 20, 40, 80],
+                 "segmentation": [[115, 25, 145, 25, 145, 95, 115, 95]],
+                 "attributes": {"part": "diagonal", "seat": "S2"}},
+            ]},
+            "pose": {
+                10: {6: self._pt(6, 70, 30), 7: self._pt(7, 30, 30)},
+                11: {6: self._pt(6, 170, 30), 7: self._pt(7, 110, 30), 10: self._pt(10, 130, 60)},
+            },
+        }
+        with patch.object(qc, "FLAGS", []):
+            qc.todo6_bai2_mat_na(lot)
+            got = {(f["doi_tuong"], f["vi_tri"], f["quy_tac"]) for f in qc.FLAGS}
+        self.assertIn(("1", "ann=10", "thieu_mat_na"), got)
+        self.assertIn(("1", "ann=20;11", "mat_na_phu_tay"), got)
+        self.assertIn(("1", "ann=20;21", "mat_na_trung"), got)
+
+    def test_todo7_pose_checks_and_crossed_arms_valid(self):
+        lot = {
+            "ten_lop": {1: "person"},
+            "anh": {1: [
+                {"id": 1, "category_id": 1, "bbox": [0, 0, 10, 10], "attributes": {}},
+                {"id": 2, "category_id": 1, "bbox": [0, 0, 10, 10], "attributes": {}},
+                {"id": 3, "category_id": 1, "bbox": [0, 0, 10, 10], "attributes": {}},
+                {"id": 4, "category_id": 1, "bbox": [0, 0, 10, 10], "attributes": {}},
+            ]},
+            "pose": {
+                2: {
+                    1: self._pt(1, 50, 20), 2: self._pt(2, 55, 18), 3: self._pt(3, 45, 18),
+                    6: self._pt(6, 70, 40, occluded="1"), 7: self._pt(7, 30, 40, occluded="1"),
+                    14: self._pt(14, 70, 90, occluded="1", outside="1"),
+                },
+                3: {
+                    6: self._pt(6, 30, 40), 7: self._pt(7, 70, 40),
+                    12: self._pt(12, 65, 80), 13: self._pt(13, 35, 80),
+                    1: self._pt(1, 50, 20), 2: self._pt(2, 55, 18), 3: self._pt(3, 45, 18),
+                },
+                4: {
+                    1: self._pt(1, 50, 20), 6: self._pt(6, 70, 40), 7: self._pt(7, 30, 40),
+                    10: self._pt(10, 35, 60), 11: self._pt(11, 65, 60),
+                    12: self._pt(12, 65, 80), 13: self._pt(13, 35, 80),
+                },
+            },
+        }
+        with patch.object(qc, "FLAGS", []):
+            qc.todo7_bai4_pose(lot)
+            got = {(f["vi_tri"], f["quy_tac"]) for f in qc.FLAGS}
+        self.assertEqual(got, {
+            ("ann=1", "thieu_pose"),
+            ("ann=2", "pose_occ_out"),
+            ("ann=2", "pose_thieu_scope"),
+            ("ann=3", "pose_dao_lr"),
+        })
+
+    def test_tuychon_oms_nang_cao(self):
+        lot = {
+            "ten_lop": {1: "person", 2: "child_seat"},
+            "vung_ghe": {"S3": [830, 120, 1100, 400], "S4": [530, 120, 750, 400]},
+            "anh": {1: [
+                {"id": 10, "category_id": 2, "bbox": [580, 150, 100, 150], "attributes": {"seat": "S4"}},
+                {"id": 11, "category_id": 1, "bbox": [590, 170, 80, 120],
+                 "attributes": {"seat": "S5", "age": "child", "belt": "fastened"}},
+                {"id": 12, "category_id": 2, "bbox": [880, 150, 100, 150], "attributes": {"seat": "S3"}},
+            ]},
+            "pose": {
+                11: {
+                    6: self._pt(6, 650, 200, occluded="1"), 7: self._pt(7, 610, 200, occluded="1"),
+                    12: self._pt(12, 645, 270), 13: self._pt(13, 615, 270),
+                },
+            },
+        }
+        with patch.object(qc, "FLAGS", []):
+            qc.tuychon_oms_nang_cao(lot)
+            got = {(f["vi_tri"], f["quy_tac"]) for f in qc.FLAGS}
+        self.assertEqual(got, {
+            ("ann=11", "seat_theo_hong"),
+            ("ann=11", "belt_khong_can_cu"),
+            ("ann=11;10", "ghe_tre_lech"),
+            ("ann=12", "ghe_tre_khong_tre"),
+        })
+
+
 if __name__ == "__main__":
     unittest.main()

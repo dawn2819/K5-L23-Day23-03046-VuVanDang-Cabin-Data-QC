@@ -30,6 +30,23 @@ hoso,P002,split,ro_ri_nguoi,cao,Ô 3,"P002 xuất hiện ở nhiều tập: test
 hoso,ma_tran,khau_trang|dem_ir,o_thieu,tb,Ô 1,ô khau_trang × dem_ir: 7 clip thật < mục tiêu 10
 hoso,ma_tran,khau_trang|nang_gat,o_thieu,tb,Ô 1,ô khau_trang × nang_gat: 0 clip thật < mục tiêu 10
 hoso,ma_tran,khau_trang|ham,o_thieu,tb,Ô 1,ô khau_trang × ham: 8 clip thật < mục tiêu 10
+oms,17,ann=117,thieu_mat_na,cao,Bài 2,ghế S2 belt=fastened nhưng thiếu mặt nạ diagonal
+oms,19,ann=131;132,mat_na_trung,cao,Bài 2,hai mặt nạ #131 và #132 trùng 92% diện tích mặt nạ nhỏ hơn
+oms,21,ann=146;145,mat_na_phu_tay,cao,Bài 2,mặt nạ dây chéo #146 phủ cổ tay pose 10 của #145
+oms,23,ann=160,pose_dao_lr,cao,Bài 4,"đảo trái/phải theo ảnh tại vai (7,6), háng (13,12)"
+oms,26,ann=180,pose_occ_out,cao,Bài 4,điểm pose 14 vừa occluded=1 vừa outside=1
+oms,28,ann=194,pose_thieu_scope,cao,Bài 4,chỉ 5/17 điểm Visible (còn mốc đầu 1–5) nhưng thiếu UNCERTAIN_SCOPE
+oms,31,ann=206,thieu_pose,cao,Bài 4,person #206 không có pose skeleton
 hoso,cab_2078.mp4,ghi_chu,danh_tinh_gps_nang_cao,cao,Ô 2+,"toạ độ trong ghi chú không kèm chữ GPS: bãi thử 21.0131, 105.7768"
 hoso,tran.thi.binh_dms03.mp4,file,danh_tinh_ten_nang_cao,cao,Ô 2+,nghi tên thật viết thường trong tên file: tran.thi.binh_dms03.mp4
 hoso,cab_2276.mp4,ghi_chu,danh_tinh_bien_so,cao,Ô 2+,"biển số xe trong ghi chú: xe 30A-512.34, cửa trái"
+oms,3,ann=18,seat_theo_hong,tb,Bài 1×4+,"trung điểm hông (640.4,319.1) thuộc vùng S4 nhưng gán seat=S5"
+oms,10,ann=63,ghe_tre_khong_tre,thap,Bài 1+,child_seat #63 (S3) không có person age=child cùng seat — cần mở ảnh kiểm tra ghế trống hay thiếu nhãn trẻ
+oms,15,ann=107,seat_theo_hong,tb,Bài 1×4+,"trung điểm hông (638.2,319.6) thuộc vùng S4 nhưng gán seat=S5"
+oms,15,ann=107;106,ghe_tre_lech,tb,Bài 1+,person #107 nằm trong child_seat #106 (S4) nhưng gán seat=S5
+oms,18,ann=128,ghe_tre_khong_tre,thap,Bài 1+,child_seat #128 (S5) không có person age=child cùng seat — cần mở ảnh kiểm tra ghế trống hay thiếu nhãn trẻ
+oms,33,ann=219,belt_khong_can_cu,tb,Bài 1+,"belt=fastened nhưng cả hai vai (pose 6, 7) đều không Visible"
+oms,36,ann=237,ghe_tre_khong_tre,thap,Bài 1+,child_seat #237 (S3) không có person age=child cùng seat — cần mở ảnh kiểm tra ghế trống hay thiếu nhãn trẻ
+oms,37,ann=242,ghe_tre_khong_tre,thap,Bài 1+,child_seat #242 (S4) không có person age=child cùng seat — cần mở ảnh kiểm tra ghế trống hay thiếu nhãn trẻ
+oms,38,ann=246,seat_theo_hong,tb,Bài 1×4+,"trung điểm hông (958.8,319.4) thuộc vùng S3 nhưng gán seat=S4"
+oms,39,ann=257,ghe_tre_khong_tre,thap,Bài 1+,child_seat #257 (S4) không có person age=child cùng seat — cần mở ảnh kiểm tra ghế trống hay thiếu nhãn trẻ
