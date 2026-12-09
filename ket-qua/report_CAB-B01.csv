@@ -30,6 +30,18 @@ hoso,P002,split,ro_ri_nguoi,cao,Ô 3,"P002 xuất hiện ở nhiều tập: test
 hoso,ma_tran,khau_trang|dem_ir,o_thieu,tb,Ô 1,ô khau_trang × dem_ir: 7 clip thật < mục tiêu 10
 hoso,ma_tran,khau_trang|nang_gat,o_thieu,tb,Ô 1,ô khau_trang × nang_gat: 0 clip thật < mục tiêu 10
 hoso,ma_tran,khau_trang|ham,o_thieu,tb,Ô 1,ô khau_trang × ham: 8 clip thật < mục tiêu 10
+dms,cab_1001,286-348,su_kien_vs_frame,cao,DMS,dòng 3: sự kiện yawn chỉ có 3/63 frame mouth=yawn
+dms,cab_1001,226-288,frame_thieu_su_kien,cao,DMS,đoạn mouth=yawn dài 63 frame thiếu sự kiện yawn
+dms,cab_1003,230-277,frame_thieu_su_kien,cao,DMS,đoạn eye=closed dài 48 frame thiếu sự kiện eyes_closed
+dms,cab_1004,92-109,su_kien_vs_frame,cao,DMS,dòng 6: sự kiện eyes_closed (70-109) có frame eye=open (92-109)
+dms,cab_1004,300-304,gia_tri_khong_hop_le,cao,DMS,cột gaze ngoài GIA_TRI: <trống>
+dms,cab_1007,156-185,chong_lan,cao,DMS,hai sự kiện eyes_closed chồng nhau: dòng 9 (150-185) và dòng 10 (156-194)
+dms,cab_1003,154-171,ear_vs_nhan,cao,DMS × Bài 3,eye=open nhưng mattrai: EAR~0.040 < 45% mở (0.210) -> mở ảnh kiểm nhãn hay điểm Bài 3
+dms,cab_1004,92-109,ear_vs_nhan,cao,DMS × Bài 3,eye=open nhưng mattrai: EAR~0.053 < 45% mở (0.298); matphai: EAR~0.063 < 45% mở (0.303) -> mở ảnh kiểm nhãn hay điểm Bài 3
+dms,cab_1002,30-60,dao_trai_phai,cao,Bài 3,mắt/lông mày trái-phải bị đảo theo ảnh (31 frame)
+dms,cab_1005,200-209,trung_point_id,cao,Bài 3,Point ID bị lặp trong group (10 frame)
+dms,cab_1006,20-80,thieu_skeleton,cao,Bài 3,thiếu hoàn toàn skeleton longmayphai (61 frame)
+dms,cab_1006,220-230,occ_va_out,cao,Bài 3,điểm vừa occluded=1 vừa outside=1 (11 frame)
 oms,17,ann=117,thieu_mat_na,cao,Bài 2,ghế S2 belt=fastened nhưng thiếu mặt nạ diagonal
 oms,19,ann=131;132,mat_na_trung,cao,Bài 2,hai mặt nạ #131 và #132 trùng 92% diện tích mặt nạ nhỏ hơn
 oms,21,ann=146;145,mat_na_phu_tay,cao,Bài 2,mặt nạ dây chéo #146 phủ cổ tay pose 10 của #145
@@ -40,6 +52,10 @@ oms,31,ann=206,thieu_pose,cao,Bài 4,person #206 không có pose skeleton
 hoso,cab_2078.mp4,ghi_chu,danh_tinh_gps_nang_cao,cao,Ô 2+,"toạ độ trong ghi chú không kèm chữ GPS: bãi thử 21.0131, 105.7768"
 hoso,tran.thi.binh_dms03.mp4,file,danh_tinh_ten_nang_cao,cao,Ô 2+,nghi tên thật viết thường trong tên file: tran.thi.binh_dms03.mp4
 hoso,cab_2276.mp4,ghi_chu,danh_tinh_bien_so,cao,Ô 2+,"biển số xe trong ghi chú: xe 30A-512.34, cửa trái"
+dms,cab_1003,,lech_kich_ban,tb,DMS+,kịch bản DMS-03: eyes_closed: thực=1 vs kỳ vọng=2
+dms,cab_1005,,lech_kich_ban,tb,DMS+,kịch bản DMS-05: eyes_closed: thực=1 vs kỳ vọng=0
+dms,cab_1007,,lech_kich_ban,tb,DMS+,kịch bản DMS-07: eyes_closed: thực=2 vs kỳ vọng=1
+dms,cab_1008,124-175,mar_vs_nhan,tb,DMS+,MAR > 0.50 (đỉnh 1.09) liên tục 52 frame nhưng mouth != yawn
 oms,3,ann=18,seat_theo_hong,tb,Bài 1×4+,"trung điểm hông (640.4,319.1) thuộc vùng S4 nhưng gán seat=S5"
 oms,10,ann=63,ghe_tre_khong_tre,thap,Bài 1+,child_seat #63 (S3) không có person age=child cùng seat — cần mở ảnh kiểm tra ghế trống hay thiếu nhãn trẻ
 oms,15,ann=107,seat_theo_hong,tb,Bài 1×4+,"trung điểm hông (638.2,319.6) thuộc vùng S4 nhưng gán seat=S5"
@@ -50,3 +66,5 @@ oms,36,ann=237,ghe_tre_khong_tre,thap,Bài 1+,child_seat #237 (S3) không có pe
 oms,37,ann=242,ghe_tre_khong_tre,thap,Bài 1+,child_seat #242 (S4) không có person age=child cùng seat — cần mở ảnh kiểm tra ghế trống hay thiếu nhãn trẻ
 oms,38,ann=246,seat_theo_hong,tb,Bài 1×4+,"trung điểm hông (958.8,319.4) thuộc vùng S3 nhưng gán seat=S4"
 oms,39,ann=257,ghe_tre_khong_tre,thap,Bài 1+,child_seat #257 (S4) không có person age=child cùng seat — cần mở ảnh kiểm tra ghế trống hay thiếu nhãn trẻ
+dms,cab_1001,180-180,nhay_diem,tb,Bài 3+,skeleton moingoai nhảy >10% bề rộng mặt
+dms,cab_1007,90-90,diem_ngoai_hop,tb,Bài 3+,có điểm landmark nằm ngoài hộp mặt (1 frame)
