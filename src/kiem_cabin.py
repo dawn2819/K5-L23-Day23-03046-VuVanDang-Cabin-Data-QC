@@ -85,11 +85,17 @@ def diem_dung_duoc(L, clip, frame):
 # ĐÃ CÓ SẴN — bản cơ bản theo video
 # =====================================================================
 def hoso_danh_tinh_co_ban(L):
-    """Video Day 23 · chặng 2: check_danh_tinh.py. Chỉ bắt dạng Ho_Ten và chữ GPS."""
-    bt = re.compile(r"[A-Z][a-z]+_[A-Z][a-z]+|GPS|gps")
+    """Video Day 23 · chặng 2: bắt tên dạng Ho_Ten và GPS kèm toạ độ (tránh cờ nhầm 'GPS tắt')."""
+    mau_ten = re.compile(r"[A-Z][a-z]+_[A-Z][a-z]+")
+    mau_gps = re.compile(r"gps", re.I)
+    mau_toa_do = re.compile(r"-?\d+\.\d+\s*,\s*-?\d+\.\d+")
     for r in L["manifest"]:
-        if bt.search(r["file"] + " " + r["ghi_chu"]):
-            flag("hoso", r["file"], "file+ghi_chu", "danh_tinh", "cao", "Ô 2", "DANH TINH")
+        if mau_ten.search(r["file"]):
+            flag("hoso", r["file"], "file", "danh_tinh_ten", "cao", "Ô 2",
+                 f"nghi tên thật trong tên file: {r['file']}")
+        if mau_gps.search(r["ghi_chu"]) and mau_toa_do.search(r["ghi_chu"]):
+            flag("hoso", r["file"], "ghi_chu", "danh_tinh_gps", "cao", "Ô 2",
+                 f"toạ độ GPS trong ghi chú: {r['ghi_chu']}")
 
 def hoso_thieu_phieu_co_ban(L):
     """Video: ai chưa có mã phiếu thì in THIEU PHIEU. (Bản này còn ngây thơ — xem TODO-1.)"""
@@ -140,7 +146,34 @@ def todo1_hoso_phieu(L):
       nguoi_tick = nguoi_tham_gia (tự nguyện), trang_thai khác da_rut.
     Gợi ý: báo theo từng file của manifest, doi_tuong = tên file.
     """
-    pass
+    muc_tick = ("muc_dich", "du_lieu", "thoi_han", "rut_lai", "lien_he", "don_vi")
+    for r in L["manifest"]:
+        if r["source"] != "real":
+            continue
+        cid = r["consent_id"]
+        if not cid:
+            flag("hoso", r["file"], "consent_id", "thieu_phieu", "cao", "Ô 2",
+                 f"clip thật ({r['person_id']}) thiếu consent_id")
+            continue
+        p = L["phieu"].get(cid)
+        if p is None:
+            flag("hoso", r["file"], "consent_id", "phieu_khong_ton_tai", "cao", "Ô 2",
+                 f"không tìm thấy phiếu {cid} trong phieu_dong_y.csv")
+            continue
+        if p["person_id"] != r["person_id"]:
+            flag("hoso", r["file"], "consent_id", "phieu_sai_nguoi", "cao", "Ô 2",
+                 f"phiếu {cid} thuộc {p['person_id']} nhưng manifest ghi {r['person_id']}")
+        ly_do = []
+        if p["trang_thai"] == "da_rut":
+            ly_do.append("đã rút đồng ý")
+        thieu_muc = [c for c in muc_tick if p[c] != "1"]
+        if thieu_muc:
+            ly_do.append("thiếu tick " + ",".join(thieu_muc))
+        if p["nguoi_tick"] != "nguoi_tham_gia":
+            ly_do.append(f"nguoi_tick={p['nguoi_tick']}")
+        if ly_do:
+            flag("hoso", r["file"], "consent_id", "phieu_khong_hop_le", "cao", "Ô 2",
+                 f"phiếu {cid} không hợp lệ: {'; '.join(ly_do)}")
 
 def todo2_hoso_chia_tap_ma_tran(L):
     """TODO-2 (Ô 1, Ô 3).
@@ -149,7 +182,30 @@ def todo2_hoso_chia_tap_ma_tran(L):
     b) Ma trận phủ: đếm clip THẬT theo (phu_kien của người, light). Phụ kiện lấy từ nguoi_tham_gia.csv
        qua person_id. Ô nào < muc_tieu.json["muc_tieu_moi_o"] -> flag("hoso", "ma_tran", "kinh|ham", "o_thieu", ...).
     """
-    pass
+    tap_nguoi = defaultdict(set)
+    dem = Counter()
+    for r in L["manifest"]:
+        sp = L["chia_tap"].get(r["file"])
+        if r["source"] == "synth" and sp == "test":
+            flag("hoso", r["file"], "split", "synth_trong_test", "cao", "Ô 3",
+                 f"dữ liệu synthetic {r['file']} nằm trong tập test")
+        if sp:
+            tap_nguoi[r["person_id"]].add(sp)
+        if r["source"] == "real":
+            pk = L["nguoi"][r["person_id"]]["phu_kien"]
+            dem[(pk, r["light"])] += 1
+    for pid, splits in sorted(tap_nguoi.items()):
+        if len(splits) > 1:
+            flag("hoso", pid, "split", "ro_ri_nguoi", "cao", "Ô 3",
+                 f"{pid} xuất hiện ở nhiều tập: {', '.join(sorted(splits))}")
+    mt = L["muc_tieu"]
+    muc_tieu = mt["muc_tieu_moi_o"]
+    for pk in mt["hang"]:
+        for light in mt["cot"]:
+            so = dem[(pk, light)]
+            if so < muc_tieu:
+                flag("hoso", "ma_tran", f"{pk}|{light}", "o_thieu", "tb", "Ô 1",
+                     f"ô {pk} × {light}: {so} clip thật < mục tiêu {muc_tieu}")
 
 def todo3_dms_su_kien_vs_frame(L):
     """TODO-3 (DMS). Đối chiếu hai chiều giữa events.csv và nhãn từng frame:
@@ -207,7 +263,23 @@ def todo7_bai4_pose(L):
 def tuychon_danh_tinh_nang_cao(L):
     """(+) Bắt cả 'tran.thi.binh_...' (họ phổ biến, chữ thường), toạ độ không có chữ GPS,
     biển số kiểu 30A-512.34. Và đừng cờ 'GPS tắt' — không có toạ độ thì không lộ vị trí."""
-    pass
+    ho_pho_bien = "nguyen|tran|le|pham|hoang|huynh|phan|vu|vo|dang|bui|do|ho|ngo|duong|ly"
+    mau_ten_thuong = re.compile(rf"(?:^|[._-])({ho_pho_bien})[._][a-z]+(?:[._][a-z]+)+")
+    mau_gps = re.compile(r"gps", re.I)
+    mau_toa_do = re.compile(r"-?\d{1,3}\.\d+\s*,\s*-?\d{1,3}\.\d+")
+    mau_bien_so = re.compile(r"\b\d{2}[A-Z]{1,2}-\d{3,5}(?:\.\d{2})?\b")
+    for r in L["manifest"]:
+        stem = os.path.splitext(r["file"])[0]
+        if mau_ten_thuong.search(stem):
+            flag("hoso", r["file"], "file", "danh_tinh_ten_nang_cao", "cao", "Ô 2+",
+                 f"nghi tên thật viết thường trong tên file: {r['file']}")
+        ghi_chu = r["ghi_chu"]
+        if mau_toa_do.search(ghi_chu) and not mau_gps.search(ghi_chu):
+            flag("hoso", r["file"], "ghi_chu", "danh_tinh_gps_nang_cao", "cao", "Ô 2+",
+                 f"toạ độ trong ghi chú không kèm chữ GPS: {ghi_chu}")
+        if mau_bien_so.search(ghi_chu):
+            flag("hoso", r["file"], "ghi_chu", "danh_tinh_bien_so", "cao", "Ô 2+",
+                 f"biển số xe trong ghi chú: {ghi_chu}")
 
 def tuychon_dms_mar_kich_ban(L):
     """(+) MAR (môi trong 42/46, 44/48) cao >= 10 frame mà mouth không phải yawn; số sự kiện
@@ -231,7 +303,7 @@ def main():
     ap.add_argument("lo"); ap.add_argument("--out", default="report.csv")
     a = ap.parse_args()
     L = nap_lo(a.lo)
-    for fn in (hoso_danh_tinh_co_ban, hoso_thieu_phieu_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
+    for fn in (hoso_danh_tinh_co_ban, dms_bang_su_kien, oms_bai1_co_ban,
                todo1_hoso_phieu, todo2_hoso_chia_tap_ma_tran, todo3_dms_su_kien_vs_frame, todo4_dms_ear,
                todo5_bai3_cau_truc, todo6_bai2_mat_na, todo7_bai4_pose,
                tuychon_danh_tinh_nang_cao, tuychon_dms_mar_kich_ban, tuychon_oms_nang_cao, tuychon_bai3_vi_tri):
